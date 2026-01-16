@@ -540,6 +540,12 @@
             color: var(--primary);
         }
         
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: white;
+        }
+        
         .transactions {
             background: rgba(30, 41, 59, 0.7);
             border-radius: 16px;
@@ -913,7 +919,7 @@
                     </div>
                     <div>
                         <h3>Tournaments Won</h3>
-                        <p style="font-size: 2rem; font-weight: bold;">12</p>
+                        <p class="stat-value" id="tournamentsWon">0</p>
                     </div>
                 </div>
                 <div class="stat-card">
@@ -922,7 +928,7 @@
                     </div>
                     <div>
                         <h3>Global Rank</h3>
-                        <p style="font-size: 2rem; font-weight: bold;">#248</p>
+                        <p class="stat-value" id="globalRank">#0</p>
                     </div>
                 </div>
                 <div class="stat-card">
@@ -931,7 +937,7 @@
                     </div>
                     <div>
                         <h3>Games Played</h3>
-                        <p style="font-size: 2rem; font-weight: bold;">156</p>
+                        <p class="stat-value" id="gamesPlayed">0</p>
                     </div>
                 </div>
                 <div class="stat-card">
@@ -940,7 +946,7 @@
                     </div>
                     <div>
                         <h3>Win Rate</h3>
-                        <p style="font-size: 2rem; font-weight: bold;">68%</p>
+                        <p class="stat-value" id="winRate">0%</p>
                     </div>
                 </div>
             </div>
@@ -1000,6 +1006,9 @@
                             <th>Username</th>
                             <th>Email</th>
                             <th>Balance</th>
+                            <th>Tournaments Won</th>
+                            <th>Games Played</th>
+                            <th>Win Rate</th>
                             <th>Joined Date</th>
                             <th>Status</th>
                             <th>Actions</th>
@@ -1317,12 +1326,95 @@
         function initializeData() {
             // Initialize users array if not exists
             if (!localStorage.getItem(STORAGE_KEYS.USERS)) {
-                localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify([]));
+                // Create some demo users for testing
+                const demoUsers = [
+                    {
+                        id: 1,
+                        username: 'JohnDoe',
+                        email: 'john@example.com',
+                        password: 'password123',
+                        balance: 1000,
+                        stats: {
+                            tournamentsWon: 0,
+                            gamesPlayed: 0,
+                            globalRank: 0,
+                            winRate: 0
+                        },
+                        status: 'active',
+                        joinedDate: new Date().toISOString(),
+                        lastLogin: new Date().toISOString()
+                    },
+                    {
+                        id: 2,
+                        username: 'JaneSmith',
+                        email: 'jane@example.com',
+                        password: 'password123',
+                        balance: 2500,
+                        stats: {
+                            tournamentsWon: 0,
+                            gamesPlayed: 0,
+                            globalRank: 0,
+                            winRate: 0
+                        },
+                        status: 'active',
+                        joinedDate: new Date().toISOString(),
+                        lastLogin: new Date().toISOString()
+                    },
+                    {
+                        id: 3,
+                        username: 'MikeWilson',
+                        email: 'mike@example.com',
+                        password: 'password123',
+                        balance: 500,
+                        stats: {
+                            tournamentsWon: 0,
+                            gamesPlayed: 0,
+                            globalRank: 0,
+                            winRate: 0
+                        },
+                        status: 'active',
+                        joinedDate: new Date().toISOString(),
+                        lastLogin: new Date().toISOString()
+                    }
+                ];
+                localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(demoUsers));
             }
             
             // Initialize transactions if not exists
             if (!localStorage.getItem(STORAGE_KEYS.TRANSACTIONS)) {
-                localStorage.setItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify([]));
+                const demoTransactions = [
+                    {
+                        id: 1,
+                        userId: 1,
+                        username: 'JohnDoe',
+                        type: 'welcome_bonus',
+                        amount: 500,
+                        description: 'Welcome Bonus',
+                        date: new Date().toLocaleDateString(),
+                        time: new Date().toLocaleTimeString()
+                    },
+                    {
+                        id: 2,
+                        userId: 2,
+                        username: 'JaneSmith',
+                        type: 'welcome_bonus',
+                        amount: 500,
+                        description: 'Welcome Bonus',
+                        date: new Date().toLocaleDateString(),
+                        time: new Date().toLocaleTimeString()
+                    },
+                    {
+                        id: 3,
+                        userId: 3,
+                        username: 'MikeWilson',
+                        type: 'deposit',
+                        amount: 1000,
+                        description: 'Deposit via WhatsApp',
+                        date: new Date().toLocaleDateString(),
+                        time: new Date().toLocaleTimeString()
+                    }
+                ];
+                localStorage.setItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(demoTransactions));
             }
         }
         
@@ -1379,6 +1471,27 @@
             }
         }
         
+        // Generate stats for user (ALL ZEROS)
+        function generateStats() {
+            return {
+                tournamentsWon: 0,
+                gamesPlayed: 0,
+                globalRank: 0,
+                winRate: 0
+            };
+        }
+        
+        // Update user stats display
+        function updateUserStats() {
+            const currentUser = getCurrentUser();
+            if (currentUser) {
+                document.getElementById('tournamentsWon').textContent = currentUser.stats?.tournamentsWon || 0;
+                document.getElementById('gamesPlayed').textContent = currentUser.stats?.gamesPlayed || 0;
+                document.getElementById('globalRank').textContent = `#${currentUser.stats?.globalRank || 0}`;
+                document.getElementById('winRate').textContent = `${currentUser.stats?.winRate || 0}%`;
+            }
+        }
+        
         // Add user to admin records
         function addUserToAdmin(user) {
             const users = getAllUsers();
@@ -1422,7 +1535,7 @@
             return false;
         }
         
-        // Update admin panel
+        // Update admin panel - SHOWS ALL USERS
         function updateAdminPanel() {
             const users = getAllUsers();
             const transactions = getAllTransactions();
@@ -1452,7 +1565,7 @@
             totalWithdrawals.textContent = totalWithdrawalAmount.toLocaleString();
             totalPlatformBalance.textContent = totalBalance.toLocaleString();
             
-            // Update users table
+            // Update users table - SHOW ALL USERS
             usersTableBody.innerHTML = '';
             
             users.forEach(user => {
@@ -1466,6 +1579,9 @@
                     <td>${user.username}</td>
                     <td>${user.email}</td>
                     <td>₹${user.balance?.toLocaleString() || '0'}</td>
+                    <td>${user.stats?.tournamentsWon || 0}</td>
+                    <td>${user.stats?.gamesPlayed || 0}</td>
+                    <td>${user.stats?.winRate || 0}%</td>
                     <td>${formattedDate}</td>
                     <td>
                         <span style="color: ${user.status === 'active' ? 'var(--success)' : 'var(--danger)'}">
@@ -1657,6 +1773,12 @@
                 if (user) {
                     // Update last login
                     user.lastLogin = new Date().toISOString();
+                    
+                    // Initialize stats if not exists
+                    if (!user.stats) {
+                        user.stats = generateStats();
+                    }
+                    
                     const userIndex = users.findIndex(u => u.email === email);
                     users[userIndex] = user;
                     saveAllUsers(users);
@@ -1701,13 +1823,14 @@
                     return;
                 }
                 
-                // Create new user
+                // Create new user with ZERO stats
                 const newUser = {
                     id: Date.now(),
                     username: username,
                     email: email,
                     password: password,
                     balance: 500, // Welcome bonus
+                    stats: generateStats(), // ALL ZEROS
                     status: 'active',
                     joinedDate: new Date().toISOString(),
                     lastLogin: new Date().toISOString()
@@ -1807,6 +1930,22 @@
                 const userIndex = users.findIndex(u => u.email === currentUser.email);
                 if (userIndex !== -1) {
                     users[userIndex].balance = currentUser.balance;
+                    
+                    // Initialize stats if not exists
+                    if (!users[userIndex].stats) {
+                        users[userIndex].stats = generateStats();
+                    }
+                    
+                    // Update games played
+                    users[userIndex].stats.gamesPlayed += 1;
+                    
+                    // Update current user stats
+                    if (!currentUser.stats) {
+                        currentUser.stats = generateStats();
+                    }
+                    currentUser.stats.gamesPlayed = users[userIndex].stats.gamesPlayed;
+                    saveCurrentUser(currentUser);
+                    
                     saveAllUsers(users);
                 }
                 
@@ -1825,14 +1964,46 @@
                 // Update display
                 updateBalance();
                 updateTransactions();
+                updateUserStats();
                 
                 // Show game starting message
                 showNotification(`Game started! ₹${gameCost} deducted. Good luck!`, 'success');
                 
-                // Simulate game loading
+                // Simulate game loading with random outcome
                 setTimeout(() => {
-                    alert(`🎮 ${game.charAt(0).toUpperCase() + game.slice(1)} Game Started!\n\nGame rules will appear here.\nGood luck!`);
-                }, 1000);
+                    const won = Math.random() > 0.5;
+                    if (won) {
+                        const winAmount = Math.floor(gameCost * (1.5 + Math.random()));
+                        currentUser.balance += winAmount;
+                        saveCurrentUser(currentUser);
+                        
+                        // Update in admin records
+                        if (userIndex !== -1) {
+                            users[userIndex].balance = currentUser.balance;
+                            saveAllUsers(users);
+                        }
+                        
+                        // Add win transaction
+                        addTransaction({
+                            id: Date.now() + 1,
+                            userId: currentUser.id,
+                            username: currentUser.username,
+                            type: 'game_win',
+                            amount: winAmount,
+                            description: `Game win: ${game.charAt(0).toUpperCase() + game.slice(1)}`,
+                            date: new Date().toLocaleDateString(),
+                            time: new Date().toLocaleTimeString()
+                        });
+                        
+                        updateBalance();
+                        updateTransactions();
+                        
+                        alert(`🎮 ${game.charAt(0).toUpperCase() + game.slice(1)} Game Result:\n\n✅ YOU WON!\n\nPrize: ₹${winAmount} added to your balance!\nNew Balance: ₹${currentUser.balance}`);
+                        showNotification(`Congratulations! You won ₹${winAmount}!`, 'success');
+                    } else {
+                        alert(`🎮 ${game.charAt(0).toUpperCase() + game.slice(1)} Game Result:\n\n❌ Better luck next time!\n\nYour balance: ₹${currentUser.balance}`);
+                    }
+                }, 1500);
             });
         });
         
@@ -1923,7 +2094,7 @@
             
             userTransactions.forEach(transaction => {
                 const transactionItem = document.createElement('div');
-                transactionItem.className = `transaction-item ${transaction.type === 'withdrawal' || transaction.type === 'game_play' ? 'withdrawal' : ''}`;
+                transactionItem.className = `transaction-item ${transaction.type === 'withdrawal' || (transaction.type === 'game_play' && transaction.amount < 0) ? 'withdrawal' : ''}`;
                 
                 const amountClass = transaction.amount >= 0 ? 'positive' : 'negative';
                 const amountSign = transaction.amount >= 0 ? '+' : '';
@@ -1986,6 +2157,7 @@
             usernameDisplay.textContent = currentUser.username;
             updateBalance();
             updateTransactions();
+            updateUserStats();
             
             // Hide hero section, show games
             document.querySelector('.hero').style.display = 'none';
