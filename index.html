@@ -1326,95 +1326,12 @@
         function initializeData() {
             // Initialize users array if not exists
             if (!localStorage.getItem(STORAGE_KEYS.USERS)) {
-                // Create some demo users for testing
-                const demoUsers = [
-                    {
-                        id: 1,
-                        username: 'JohnDoe',
-                        email: 'john@example.com',
-                        password: 'password123',
-                        balance: 1000,
-                        stats: {
-                            tournamentsWon: 0,
-                            gamesPlayed: 0,
-                            globalRank: 0,
-                            winRate: 0
-                        },
-                        status: 'active',
-                        joinedDate: new Date().toISOString(),
-                        lastLogin: new Date().toISOString()
-                    },
-                    {
-                        id: 2,
-                        username: 'JaneSmith',
-                        email: 'jane@example.com',
-                        password: 'password123',
-                        balance: 2500,
-                        stats: {
-                            tournamentsWon: 0,
-                            gamesPlayed: 0,
-                            globalRank: 0,
-                            winRate: 0
-                        },
-                        status: 'active',
-                        joinedDate: new Date().toISOString(),
-                        lastLogin: new Date().toISOString()
-                    },
-                    {
-                        id: 3,
-                        username: 'MikeWilson',
-                        email: 'mike@example.com',
-                        password: 'password123',
-                        balance: 500,
-                        stats: {
-                            tournamentsWon: 0,
-                            gamesPlayed: 0,
-                            globalRank: 0,
-                            winRate: 0
-                        },
-                        status: 'active',
-                        joinedDate: new Date().toISOString(),
-                        lastLogin: new Date().toISOString()
-                    }
-                ];
-                localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(demoUsers));
+                localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify([]));
             }
             
             // Initialize transactions if not exists
             if (!localStorage.getItem(STORAGE_KEYS.TRANSACTIONS)) {
-                const demoTransactions = [
-                    {
-                        id: 1,
-                        userId: 1,
-                        username: 'JohnDoe',
-                        type: 'welcome_bonus',
-                        amount: 500,
-                        description: 'Welcome Bonus',
-                        date: new Date().toLocaleDateString(),
-                        time: new Date().toLocaleTimeString()
-                    },
-                    {
-                        id: 2,
-                        userId: 2,
-                        username: 'JaneSmith',
-                        type: 'welcome_bonus',
-                        amount: 500,
-                        description: 'Welcome Bonus',
-                        date: new Date().toLocaleDateString(),
-                        time: new Date().toLocaleTimeString()
-                    },
-                    {
-                        id: 3,
-                        userId: 3,
-                        username: 'MikeWilson',
-                        type: 'deposit',
-                        amount: 1000,
-                        description: 'Deposit via WhatsApp',
-                        date: new Date().toLocaleDateString(),
-                        time: new Date().toLocaleTimeString()
-                    }
-                ];
-                localStorage.setItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(demoTransactions));
+                localStorage.setItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify([]));
             }
         }
         
@@ -1490,49 +1407,6 @@
                 document.getElementById('globalRank').textContent = `#${currentUser.stats?.globalRank || 0}`;
                 document.getElementById('winRate').textContent = `${currentUser.stats?.winRate || 0}%`;
             }
-        }
-        
-        // Add user to admin records
-        function addUserToAdmin(user) {
-            const users = getAllUsers();
-            const userExists = users.find(u => u.email === user.email);
-            
-            if (!userExists) {
-                users.push({
-                    ...user,
-                    id: Date.now(),
-                    joinedDate: new Date().toISOString(),
-                    status: 'active',
-                    lastLogin: new Date().toISOString()
-                });
-                saveAllUsers(users);
-                
-                // Show admin notification if admin is logged in
-                if (localStorage.getItem(STORAGE_KEYS.ADMIN_LOGGED_IN) === 'true') {
-                    showNotification(`New user registered: ${user.username}`, 'admin');
-                    updateAdminPanel();
-                }
-                
-                return true;
-            }
-            return false;
-        }
-        
-        // Update user in admin records
-        function updateUserInAdmin(updatedUser) {
-            const users = getAllUsers();
-            const index = users.findIndex(u => u.email === updatedUser.email);
-            
-            if (index !== -1) {
-                users[index] = {
-                    ...users[index],
-                    ...updatedUser,
-                    balance: updatedUser.balance
-                };
-                saveAllUsers(users);
-                return true;
-            }
-            return false;
         }
         
         // Update admin panel - SHOWS ALL USERS
