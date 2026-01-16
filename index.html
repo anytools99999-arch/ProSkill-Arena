@@ -642,6 +642,80 @@
             color: var(--admin);
         }
         
+        /* Search User Section */
+        .search-user-section {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .search-user-section h3 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: white;
+        }
+        
+        .search-form {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .search-form input {
+            flex: 1;
+        }
+        
+        .user-search-result {
+            background: rgba(139, 92, 246, 0.1);
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            display: none;
+        }
+        
+        .user-search-result.active {
+            display: block;
+        }
+        
+        .user-search-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .user-detail-item {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+        }
+        
+        .user-detail-item label {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 5px;
+            display: block;
+        }
+        
+        .user-detail-item .value {
+            font-size: 18px;
+            font-weight: 600;
+            color: white;
+        }
+        
+        .balance-edit-form {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+        }
+        
+        .balance-edit-form .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+        
         .users-table-container {
             background: rgba(30, 41, 59, 0.7);
             border-radius: 16px;
@@ -826,6 +900,19 @@
                 font-size: 10px;
                 padding: 6px 10px;
             }
+            
+            .search-form {
+                flex-direction: column;
+            }
+            
+            .balance-edit-form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .user-search-details {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
@@ -995,6 +1082,35 @@
                 <div class="admin-stat-card">
                     <h3>Total Withdrawals</h3>
                     <div class="stat">₹<span id="totalWithdrawals">0</span></div>
+                </div>
+            </div>
+            
+            <!-- User Search Section -->
+            <div class="search-user-section">
+                <h3><i class="fas fa-search"></i> Search User by Email</h3>
+                <div class="search-form">
+                    <input type="email" id="adminSearchEmail" class="form-control" placeholder="Enter user email address">
+                    <button class="btn btn-admin" id="adminSearchBtn">Search User</button>
+                </div>
+                
+                <div class="user-search-result" id="userSearchResult">
+                    <div class="user-search-details" id="userSearchDetails">
+                        <!-- User details will be populated here -->
+                    </div>
+                    
+                    <h4 style="margin-bottom: 15px;">Edit User Balance</h4>
+                    <form id="adminEditBalanceForm" class="balance-edit-form">
+                        <input type="hidden" id="editUserId">
+                        <div class="form-group">
+                            <label for="newBalance">New Balance (₹)</label>
+                            <input type="number" id="newBalance" class="form-control" placeholder="Enter new balance" required min="0" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label for="balanceReason">Reason for Change</label>
+                            <input type="text" id="balanceReason" class="form-control" placeholder="Bonus, adjustment, etc." required>
+                        </div>
+                        <button type="submit" class="btn btn-admin">Update Balance</button>
+                    </form>
                 </div>
             </div>
             
@@ -1305,6 +1421,16 @@
         const totalWithdrawals = document.getElementById('totalWithdrawals');
         const totalPlatformBalance = document.getElementById('totalPlatformBalance');
         
+        // NEW ELEMENTS FOR USER SEARCH
+        const adminSearchEmail = document.getElementById('adminSearchEmail');
+        const adminSearchBtn = document.getElementById('adminSearchBtn');
+        const userSearchResult = document.getElementById('userSearchResult');
+        const userSearchDetails = document.getElementById('userSearchDetails');
+        const adminEditBalanceForm = document.getElementById('adminEditBalanceForm');
+        const editUserId = document.getElementById('editUserId');
+        const newBalance = document.getElementById('newBalance');
+        const balanceReason = document.getElementById('balanceReason');
+        
         // UPDATED ADMIN CREDENTIALS
         const ADMIN_CREDENTIALS = {
             username: "Xr82Kp9VQ",
@@ -1407,6 +1533,103 @@
                 document.getElementById('globalRank').textContent = `#${currentUser.stats?.globalRank || 0}`;
                 document.getElementById('winRate').textContent = `${currentUser.stats?.winRate || 0}%`;
             }
+        }
+        
+        // NEW FUNCTION: Search user by email
+        function searchUserByEmail(email) {
+            const users = getAllUsers();
+            const user = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+            
+            if (user) {
+                // Format joined date
+                const joinedDate = new Date(user.joinedDate);
+                const formattedDate = `${joinedDate.getDate()}/${joinedDate.getMonth() + 1}/${joinedDate.getFullYear()}`;
+                
+                // Display user details
+                userSearchDetails.innerHTML = `
+                    <div class="user-detail-item">
+                        <label>Username</label>
+                        <div class="value">${user.username}</div>
+                    </div>
+                    <div class="user-detail-item">
+                        <label>Email</label>
+                        <div class="value">${user.email}</div>
+                    </div>
+                    <div class="user-detail-item">
+                        <label>Current Balance</label>
+                        <div class="value">₹${user.balance?.toLocaleString() || '0'}</div>
+                    </div>
+                    <div class="user-detail-item">
+                        <label>Joined Date</label>
+                        <div class="value">${formattedDate}</div>
+                    </div>
+                    <div class="user-detail-item">
+                        <label>Status</label>
+                        <div class="value" style="color: ${user.status === 'active' ? 'var(--success)' : 'var(--danger)'}">
+                            ${user.status === 'active' ? 'Active' : 'Inactive'}
+                        </div>
+                    </div>
+                    <div class="user-detail-item">
+                        <label>Games Played</label>
+                        <div class="value">${user.stats?.gamesPlayed || 0}</div>
+                    </div>
+                `;
+                
+                // Set form values
+                editUserId.value = user.id;
+                newBalance.value = user.balance || 0;
+                
+                // Show result section
+                userSearchResult.classList.add('active');
+                
+                showNotification(`User found: ${user.username}`, 'admin');
+            } else {
+                userSearchResult.classList.remove('active');
+                showNotification('No user found with that email address!', 'error');
+            }
+        }
+        
+        // NEW FUNCTION: Update user balance from admin search
+        function updateUserBalanceFromSearch(userId, newBalanceValue, reason) {
+            const users = getAllUsers();
+            const userIndex = users.findIndex(u => u.id == userId);
+            
+            if (userIndex !== -1) {
+                const oldBalance = users[userIndex].balance;
+                users[userIndex].balance = parseFloat(newBalanceValue);
+                saveAllUsers(users);
+                
+                // Add admin transaction record
+                addTransaction({
+                    id: Date.now(),
+                    userId: userId,
+                    username: users[userIndex].username,
+                    type: 'admin_adjustment',
+                    amount: newBalanceValue - oldBalance,
+                    description: `Admin adjustment: ${reason}`,
+                    date: new Date().toLocaleDateString(),
+                    time: new Date().toLocaleTimeString(),
+                    adminAction: true
+                });
+                
+                // Update current user if they are viewing their dashboard
+                const currentUser = getCurrentUser();
+                if (currentUser && currentUser.email === users[userIndex].email) {
+                    currentUser.balance = parseFloat(newBalanceValue);
+                    saveCurrentUser(currentUser);
+                    updateBalance();
+                }
+                
+                // Update the search result display
+                searchUserByEmail(users[userIndex].email);
+                
+                // Update admin panel
+                updateAdminPanel();
+                
+                showNotification(`Balance updated for ${users[userIndex].username} to ₹${newBalanceValue}`, 'admin');
+                return true;
+            }
+            return false;
         }
         
         // Update admin panel - SHOWS ALL USERS
@@ -1615,6 +1838,49 @@
             e.preventDefault();
             loginModal.classList.add('active');
             signupModal.classList.remove('active');
+        });
+        
+        // NEW: Admin search button
+        adminSearchBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const email = adminSearchEmail.value.trim();
+            
+            if (!email) {
+                showNotification('Please enter an email address!', 'error');
+                return;
+            }
+            
+            searchUserByEmail(email);
+        });
+        
+        // NEW: Admin edit balance form submission
+        adminEditBalanceForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const userId = editUserId.value;
+            const newBalanceValue = parseFloat(newBalance.value);
+            const reason = balanceReason.value.trim();
+            
+            if (!userId) {
+                showNotification('Please search for a user first!', 'error');
+                return;
+            }
+            
+            if (isNaN(newBalanceValue) || newBalanceValue < 0) {
+                showNotification('Please enter a valid balance amount!', 'error');
+                return;
+            }
+            
+            if (!reason) {
+                showNotification('Please enter a reason for the balance change!', 'error');
+                return;
+            }
+            
+            if (updateUserBalanceFromSearch(userId, newBalanceValue, reason)) {
+                balanceReason.value = '';
+                showNotification('Balance updated successfully!', 'admin');
+            } else {
+                showNotification('Failed to update balance!', 'error');
+            }
         });
         
         // Close modals when clicking outside
@@ -1898,6 +2164,8 @@
         // Refresh admin panel
         refreshAdminBtn.addEventListener('click', () => {
             updateAdminPanel();
+            userSearchResult.classList.remove('active');
+            adminSearchEmail.value = '';
             showNotification('Admin panel refreshed!', 'admin');
         });
         
@@ -2006,6 +2274,10 @@
             document.querySelector('#games').style.display = 'none';
             document.querySelector('.responsible-gaming').style.display = 'none';
             
+            // Reset search
+            userSearchResult.classList.remove('active');
+            adminSearchEmail.value = '';
+            
             // Update admin panel data
             updateAdminPanel();
         }
@@ -2110,6 +2382,17 @@
         if (window.location.search.includes('admin=true')) {
             adminLoginModal.classList.add('active');
         }
+        
+        // Add keyboard shortcut for admin search (Ctrl+Shift+F)
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.shiftKey && e.key === 'F') {
+                e.preventDefault();
+                if (localStorage.getItem(STORAGE_KEYS.ADMIN_LOGGED_IN) === 'true') {
+                    adminSearchEmail.focus();
+                    showNotification('Admin search focused!', 'admin');
+                }
+            }
+        });
     </script>
 </body>
 </html>
