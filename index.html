@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ProSkill Arena - Professional Gaming Platform</title>
+    <title>ProSkill Arena - Aviator Game</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * {
@@ -23,12 +23,17 @@
             --danger: #ef4444;
             --whatsapp: #25D366;
             --admin: #8b5cf6;
+            --aviator-green: #10b981;
+            --aviator-red: #ef4444;
+            --aviator-gold: #f59e0b;
+            --aviator-blue: #3b82f6;
         }
         
         body {
             background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
             color: var(--light);
             min-height: 100vh;
+            overflow-x: hidden;
         }
         
         .container {
@@ -252,59 +257,464 @@
             line-height: 1.6;
         }
         
-        /* Games Section */
-        .section-title {
+        /* AVIATOR GAME SECTION */
+        .aviator-section {
+            padding: 100px 0;
+            background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+        }
+        
+        .game-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+        
+        .game-header {
             text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .game-header h2 {
             font-size: 2.5rem;
-            margin-bottom: 60px;
+            margin-bottom: 10px;
             color: white;
         }
         
-        .games-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 30px;
-            margin-bottom: 100px;
+        .game-header p {
+            color: #94a3b8;
+            font-size: 1.1rem;
         }
         
-        .game-card {
-            background: rgba(30, 41, 59, 0.7);
-            border-radius: 16px;
+        .game-area {
+            background: #0f172a;
+            border-radius: 15px;
             padding: 30px;
+            margin-bottom: 30px;
+            border: 2px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .multiplier-display {
             text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .current-multiplier {
+            font-size: 5rem;
+            font-weight: 800;
+            color: var(--aviator-green);
+            text-shadow: 0 0 30px rgba(16, 185, 129, 0.5);
+            margin-bottom: 10px;
             transition: all 0.3s;
+        }
+        
+        .multiplier-label {
+            font-size: 1.2rem;
+            color: #94a3b8;
+        }
+        
+        .plane-container {
+            position: relative;
+            height: 200px;
+            margin: 30px 0;
+            overflow: hidden;
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            border-radius: 10px;
             border: 1px solid rgba(255, 255, 255, 0.1);
         }
         
-        .game-card:hover {
-            transform: translateY(-10px);
-            background: rgba(37, 99, 235, 0.1);
-            border-color: var(--primary);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        .plane-track {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-50%);
         }
         
-        .game-icon {
-            font-size: 48px;
-            color: var(--primary);
+        .plane {
+            position: absolute;
+            left: 50px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 40px;
+            color: var(--aviator-green);
+            transition: left 0.1s linear;
+            z-index: 10;
+            filter: drop-shadow(0 0 10px rgba(16, 185, 129, 0.8));
+        }
+        
+        .multiplier-markers {
+            position: absolute;
+            top: 50%;
+            right: 20px;
+            transform: translateY(-50%);
+            text-align: right;
+            font-size: 14px;
+            color: #94a3b8;
+        }
+        
+        .marker {
+            position: absolute;
+            right: 0;
+            width: 60px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-50%);
+        }
+        
+        .marker-value {
+            position: absolute;
+            right: 65px;
+            transform: translateY(-50%);
+            white-space: nowrap;
+        }
+        
+        /* AUTO BET SYSTEM */
+        .auto-bet-section {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .auto-bet-section h3 {
+            color: white;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .auto-bet-controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
             margin-bottom: 20px;
         }
         
-        .game-card h3 {
-            font-size: 1.5rem;
+        .auto-bet-group {
             margin-bottom: 15px;
         }
         
-        .game-card p {
-            color: #94a3b8;
-            margin-bottom: 20px;
+        .auto-bet-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #cbd5e1;
+            font-weight: 600;
+            font-size: 14px;
         }
         
-        .game-price {
-            display: block;
-            margin-top: 10px;
-            color: var(--warning);
+        .auto-bet-input {
+            width: 100%;
+            padding: 12px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+            text-align: center;
+        }
+        
+        .auto-bet-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .auto-bet-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .auto-stat {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .auto-stat-label {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 5px;
+        }
+        
+        .auto-stat-value {
+            font-size: 16px;
             font-weight: 600;
-            font-size: 1.2rem;
+            color: white;
+        }
+        
+        .auto-bet-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .auto-bet-actions .btn {
+            flex: 1;
+            padding: 15px;
+        }
+        
+        .auto-start-btn {
+            background: linear-gradient(135deg, var(--aviator-green), #0da271);
+        }
+        
+        .auto-stop-btn {
+            background: linear-gradient(135deg, var(--aviator-red), #dc2626);
+            display: none;
+        }
+        
+        .auto-start-btn:hover {
+            background: linear-gradient(135deg, #0da271, #0c8c63);
+        }
+        
+        .auto-stop-btn:hover {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+        }
+        
+        .betting-panel {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .bet-amount-control {
+            margin-bottom: 25px;
+        }
+        
+        .bet-amount-control label {
+            display: block;
+            margin-bottom: 10px;
+            color: #cbd5e1;
+            font-weight: 600;
+        }
+        
+        .amount-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .amount-btn {
+            flex: 1;
+            min-width: 80px;
+            padding: 12px;
+            background: rgba(37, 99, 235, 0.2);
+            border: 1px solid rgba(37, 99, 235, 0.3);
+            color: #60a5fa;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .amount-btn:hover {
+            background: rgba(37, 99, 235, 0.4);
+        }
+        
+        .amount-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .amount-input-container {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .amount-input {
+            flex: 1;
+            padding: 15px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            text-align: center;
+        }
+        
+        .amount-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .auto-cashout {
+            margin-bottom: 25px;
+        }
+        
+        .auto-cashout label {
+            display: block;
+            margin-bottom: 10px;
+            color: #cbd5e1;
+            font-weight: 600;
+        }
+        
+        .auto-cashout-input {
+            padding: 15px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .auto-cashout-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .game-buttons {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .game-buttons .btn {
+            flex: 1;
+            font-size: 18px;
+            padding: 18px;
+        }
+        
+        .bet-btn {
+            background: linear-gradient(135deg, var(--aviator-green), #0da271);
+            color: white;
+            font-weight: 700;
+        }
+        
+        .bet-btn:hover {
+            background: linear-gradient(135deg, #0da271, #0c8c63);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+        }
+        
+        .bet-btn:disabled {
+            background: #4b5563;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .cashout-btn {
+            background: linear-gradient(135deg, var(--aviator-gold), #d97706);
+            color: white;
+            font-weight: 700;
+            display: none;
+        }
+        
+        .cashout-btn:hover {
+            background: linear-gradient(135deg, #d97706, #b45309);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(245, 158, 11, 0.3);
+        }
+        
+        .cashout-btn:disabled {
+            background: #4b5563;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .stop-bet-btn {
+            background: linear-gradient(135deg, var(--aviator-red), #dc2626);
+            color: white;
+            font-weight: 700;
+            display: none;
+        }
+        
+        .stop-bet-btn:hover {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(239, 68, 68, 0.3);
+        }
+        
+        .game-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 25px;
+        }
+        
+        .stat-box {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .stat-box h4 {
+            color: #94a3b8;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        
+        .stat-box .value {
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+        }
+        
+        .stat-box .value.win {
+            color: var(--aviator-green);
+        }
+        
+        .stat-box .value.loss {
+            color: var(--aviator-red);
+        }
+        
+        .recent-games {
+            margin-top: 30px;
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .recent-games h3 {
+            color: white;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .multiplier-history {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        .multiplier-chip {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+            min-width: 60px;
+            text-align: center;
+        }
+        
+        .multiplier-chip.win {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--aviator-green);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        
+        .multiplier-chip.loss {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--aviator-red);
+            border: 1px solid rgba(239, 68, 68, 0.3);
         }
         
         /* Auth Modals */
@@ -913,6 +1323,57 @@
             .user-search-details {
                 grid-template-columns: 1fr;
             }
+            
+            .game-container {
+                padding: 20px;
+            }
+            
+            .current-multiplier {
+                font-size: 3.5rem;
+            }
+            
+            .plane-container {
+                height: 150px;
+            }
+            
+            .game-buttons {
+                flex-direction: column;
+            }
+            
+            .amount-buttons {
+                justify-content: center;
+            }
+            
+            .amount-btn {
+                min-width: 70px;
+                padding: 10px;
+            }
+            
+            .auto-bet-controls {
+                grid-template-columns: 1fr;
+            }
+            
+            .auto-bet-actions {
+                flex-direction: column;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .current-multiplier {
+                font-size: 2.5rem;
+            }
+            
+            .plane {
+                font-size: 30px;
+            }
+            
+            .game-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .stat-box .value {
+                font-size: 20px;
+            }
         }
     </style>
 </head>
@@ -933,16 +1394,15 @@
         <div class="container">
             <div class="navbar">
                 <div class="logo">
-                    <i class="fas fa-crown"></i>
-                    ProSkill Arena
+                    <i class="fas fa-plane"></i>
+                    Aviator Pro
                 </div>
                 <nav>
                     <ul>
                         <li><a href="#home">Home</a></li>
-                        <li><a href="#games">Games</a></li>
-                        <li><a href="#tournaments">Tournaments</a></li>
-                        <li><a href="#leaderboards">Leaderboards</a></li>
-                        <li><a href="#about">About</a></li>
+                        <li><a href="#aviator">Play Aviator</a></li>
+                        <li><a href="#dashboard">Dashboard</a></li>
+                        <li><a href="#support">Support</a></li>
                     </ul>
                 </nav>
                 <div class="auth-buttons" id="authButtons">
@@ -970,9 +1430,146 @@
     <!-- Hero Section -->
     <section class="hero" id="home">
         <div class="container">
-            <h1>Skill-Based Gaming Excellence</h1>
-            <p>Compete in thrilling strategy games, test your skills, and join a community of competitive players. Fair play, real rewards, and 24/7 support.</p>
-            <button class="btn btn-primary" id="heroSignup">Start Your Journey</button>
+            <h1>Take Off with Aviator</h1>
+            <p>The ultimate multiplier game where you control your destiny. Place your bet, watch the plane ascend, and cash out before it flies away. High stakes, high rewards!</p>
+            <button class="btn btn-primary" id="heroSignup">Start Playing Now</button>
+        </div>
+    </section>
+
+    <!-- AVIATOR GAME SECTION -->
+    <section class="aviator-section" id="aviator">
+        <div class="container">
+            <div class="game-container">
+                <div class="game-header">
+                    <h2><i class="fas fa-plane"></i> AVIATOR</h2>
+                    <p>Watch the multiplier grow and cash out before the plane disappears!</p>
+                </div>
+                
+                <div class="game-area">
+                    <div class="multiplier-display">
+                        <div class="current-multiplier" id="currentMultiplier">1.00x</div>
+                        <div class="multiplier-label">CURRENT MULTIPLIER</div>
+                    </div>
+                    
+                    <div class="plane-container">
+                        <div class="plane-track"></div>
+                        <div class="plane" id="plane">
+                            <i class="fas fa-plane"></i>
+                        </div>
+                        <div class="multiplier-markers" id="multiplierMarkers">
+                            <!-- Multiplier markers will be generated by JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <!-- AUTO BET SYSTEM -->
+                    <div class="auto-bet-section">
+                        <h3><i class="fas fa-robot"></i> AUTO BET SYSTEM</h3>
+                        
+                        <div class="auto-bet-controls">
+                            <div class="auto-bet-group">
+                                <label>Number of Bets</label>
+                                <input type="number" class="auto-bet-input" id="autoBetCount" value="10" min="1" max="100">
+                            </div>
+                            <div class="auto-bet-group">
+                                <label>Stop on Loss (₹)</label>
+                                <input type="number" class="auto-bet-input" id="stopOnLoss" value="100" min="0">
+                            </div>
+                            <div class="auto-bet-group">
+                                <label>Stop on Win (₹)</label>
+                                <input type="number" class="auto-bet-input" id="stopOnWin" value="500" min="0">
+                            </div>
+                            <div class="auto-bet-group">
+                                <label>Stop if Balance Below (₹)</label>
+                                <input type="number" class="auto-bet-input" id="stopIfBalanceBelow" value="50" min="0">
+                            </div>
+                        </div>
+                        
+                        <div class="auto-bet-stats">
+                            <div class="auto-stat">
+                                <div class="auto-stat-label">Bets Remaining</div>
+                                <div class="auto-stat-value" id="betsRemaining">0</div>
+                            </div>
+                            <div class="auto-stat">
+                                <div class="auto-stat-label">Auto Profit/Loss</div>
+                                <div class="auto-stat-value" id="autoProfitLoss">₹0</div>
+                            </div>
+                            <div class="auto-stat">
+                                <div class="auto-stat-label">Status</div>
+                                <div class="auto-stat-value" id="autoBetStatus">STOPPED</div>
+                            </div>
+                        </div>
+                        
+                        <div class="auto-bet-actions">
+                            <button class="btn auto-start-btn" id="autoStartBtn">
+                                <i class="fas fa-play"></i> START AUTO BET
+                            </button>
+                            <button class="btn auto-stop-btn" id="autoStopBtn">
+                                <i class="fas fa-stop"></i> STOP AUTO BET
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="betting-panel">
+                        <div class="bet-amount-control">
+                            <label>BET AMOUNT (₹)</label>
+                            <div class="amount-buttons">
+                                <button class="amount-btn" data-amount="10">₹10</button>
+                                <button class="amount-btn" data-amount="50">₹50</button>
+                                <button class="amount-btn" data-amount="100">₹100</button>
+                                <button class="amount-btn" data-amount="500">₹500</button>
+                                <button class="amount-btn" data-amount="1000">₹1000</button>
+                            </div>
+                            <div class="amount-input-container">
+                                <input type="number" class="amount-input" id="betAmount" value="50" min="10" max="10000" step="10">
+                                <button class="btn btn-outline" id="maxBet">MAX</button>
+                            </div>
+                        </div>
+                        
+                        <div class="auto-cashout">
+                            <label>AUTO CASHOUT AT (x)</label>
+                            <input type="number" class="auto-cashout-input" id="autoCashout" value="2.00" min="1.10" max="100" step="0.10">
+                        </div>
+                        
+                        <div class="game-buttons">
+                            <button class="btn bet-btn" id="placeBetBtn">
+                                <i class="fas fa-play-circle"></i> PLACE BET
+                            </button>
+                            <button class="btn cashout-btn" id="cashoutBtn" disabled>
+                                <i class="fas fa-money-bill-wave"></i> CASHOUT
+                            </button>
+                            <button class="btn stop-bet-btn" id="stopBetBtn">
+                                <i class="fas fa-hand-paper"></i> STOP BET
+                            </button>
+                        </div>
+                        
+                        <div class="game-stats">
+                            <div class="stat-box">
+                                <h4>CURRENT BET</h4>
+                                <div class="value" id="currentBetAmount">₹0</div>
+                            </div>
+                            <div class="stat-box">
+                                <h4>POTENTIAL WIN</h4>
+                                <div class="value" id="potentialWin">₹0</div>
+                            </div>
+                            <div class="stat-box">
+                                <h4>LAST WIN</h4>
+                                <div class="value win" id="lastWin">₹0</div>
+                            </div>
+                            <div class="stat-box">
+                                <h4>LAST LOSS</h4>
+                                <div class="value loss" id="lastLoss">₹0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="recent-games">
+                    <h3>RECENT MULTIPLIERS</h3>
+                    <div class="multiplier-history" id="multiplierHistory">
+                        <!-- Recent multipliers will be added here -->
+                    </div>
+                </div>
+            </div>
         </div>
     </section>
 
@@ -982,7 +1579,7 @@
             <div class="user-header">
                 <div class="user-info">
                     <h2>Welcome, <span id="usernameDisplay">Player</span>!</h2>
-                    <p>Manage your account, track your progress, and compete in tournaments.</p>
+                    <p>Manage your account, track your Aviator stats, and review your transactions.</p>
                 </div>
                 <div class="balance-card">
                     <h3>Account Balance</h3>
@@ -998,15 +1595,24 @@
                 </div>
             </div>
             
-            <h2 class="section-title">Your Stats</h2>
+            <h2 class="section-title">Your Aviator Stats</h2>
             <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-plane"></i>
+                    </div>
+                    <div>
+                        <h3>Total Games</h3>
+                        <p class="stat-value" id="totalGames">0</p>
+                    </div>
+                </div>
                 <div class="stat-card">
                     <div class="stat-icon">
                         <i class="fas fa-trophy"></i>
                     </div>
                     <div>
-                        <h3>Tournaments Won</h3>
-                        <p class="stat-value" id="tournamentsWon">0</p>
+                        <h3>Games Won</h3>
+                        <p class="stat-value" id="gamesWon">0</p>
                     </div>
                 </div>
                 <div class="stat-card">
@@ -1014,32 +1620,23 @@
                         <i class="fas fa-chart-line"></i>
                     </div>
                     <div>
-                        <h3>Global Rank</h3>
-                        <p class="stat-value" id="globalRank">#0</p>
-                    </div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon">
-                        <i class="fas fa-gamepad"></i>
-                    </div>
-                    <div>
-                        <h3>Games Played</h3>
-                        <p class="stat-value" id="gamesPlayed">0</p>
-                    </div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon">
-                        <i class="fas fa-star"></i>
-                    </div>
-                    <div>
                         <h3>Win Rate</h3>
                         <p class="stat-value" id="winRate">0%</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <div>
+                        <h3>Total Won</h3>
+                        <p class="stat-value">₹<span id="totalWon">0</span></p>
                     </div>
                 </div>
             </div>
             
             <div class="transactions">
-                <h3>Recent Transactions</h3>
+                <h3>Recent Aviator Transactions</h3>
                 <div class="transaction-list" id="transactionList">
                     <!-- Transactions will be added here dynamically -->
                 </div>
@@ -1053,7 +1650,7 @@
             <div class="admin-header">
                 <div class="user-info">
                     <h2><i class="fas fa-user-shield"></i> Admin Dashboard</h2>
-                    <p>Manage users, monitor activities, and control the platform</p>
+                    <p>Manage users, monitor Aviator games, and control the platform</p>
                 </div>
                 <div class="balance-card" style="background: linear-gradient(135deg, var(--admin), #7c3aed);">
                     <h3>Total Platform Balance</h3>
@@ -1122,9 +1719,10 @@
                             <th>Username</th>
                             <th>Email</th>
                             <th>Balance</th>
-                            <th>Tournaments Won</th>
-                            <th>Games Played</th>
+                            <th>Aviator Games</th>
+                            <th>Games Won</th>
                             <th>Win Rate</th>
+                            <th>Total Won</th>
                             <th>Joined Date</th>
                             <th>Status</th>
                             <th>Actions</th>
@@ -1138,56 +1736,11 @@
         </div>
     </section>
 
-    <!-- Games Section -->
-    <section id="games">
-        <div class="container">
-            <h2 class="section-title">Featured Games</h2>
-            <div class="games-grid">
-                <div class="game-card">
-                    <div class="game-icon">
-                        <i class="fas fa-chess-king"></i>
-                    </div>
-                    <h3>Strategic Chess</h3>
-                    <p>Prove your tactical mastery in timed chess matches against players worldwide.</p>
-                    <span class="game-price">Entry: ₹50</span>
-                    <button class="btn btn-outline play-game" data-game="chess" data-cost="50">Play Now</button>
-                </div>
-                <div class="game-card">
-                    <div class="game-icon">
-                        <i class="fas fa-puzzle-piece"></i>
-                    </div>
-                    <h3>Mind Puzzles</h3>
-                    <p>Solve complex puzzles against the clock. Speed and accuracy determine your rank.</p>
-                    <span class="game-price">Entry: ₹30</span>
-                    <button class="btn btn-outline play-game" data-game="puzzles" data-cost="30">Play Now</button>
-                </div>
-                <div class="game-card">
-                    <div class="game-icon">
-                        <i class="fas fa-brain"></i>
-                    </div>
-                    <h3>Memory Challenge</h3>
-                    <p>Test and train your memory with increasingly difficult pattern recognition games.</p>
-                    <span class="game-price">Entry: ₹40</span>
-                    <button class="btn btn-outline play-game" data-game="memory" data-cost="40">Play Now</button>
-                </div>
-                <div class="game-card">
-                    <div class="game-icon">
-                        <i class="fas fa-calculator"></i>
-                    </div>
-                    <h3>Math Duel</h3>
-                    <p>Compete in rapid mental calculation tournaments. The fastest mind wins.</p>
-                    <span class="game-price">Entry: ₹25</span>
-                    <button class="btn btn-outline play-game" data-game="math" data-cost="25">Play Now</button>
-                </div>
-            </div>
-        </div>
-    </section>
-
     <!-- Responsible Gaming Notice -->
     <div class="container">
         <div class="responsible-gaming">
             <h3><i class="fas fa-exclamation-triangle"></i> Responsible Gaming Commitment</h3>
-            <p>ProSkill Arena promotes responsible entertainment. Our platform is skill-based only. Set your limits, take regular breaks, and remember that gaming should be enjoyable, not a financial strategy. If you need help managing your playtime, our support team can provide resources.</p>
+            <p>Aviator Pro promotes responsible entertainment. Our platform is for skill-based entertainment only. Set your limits, take regular breaks, and remember that gaming should be enjoyable, not a financial strategy. If you need help managing your playtime, our support team can provide resources.</p>
         </div>
     </div>
 
@@ -1321,7 +1874,7 @@
 
     <!-- WhatsApp Widget -->
     <div class="whatsapp-widget">
-        <a href="https://wa.me/917620913071?text=Hi%20ProSkill%20Arena%20Support,%20I%20need%20assistance%20with%20the%20platform." target="_blank" class="whatsapp-btn" id="whatsappSupportBtn">
+        <a href="https://wa.me/917620913071?text=Hi%20Aviator%20Pro%20Support,%20I%20need%20assistance%20with%20the%20game." target="_blank" class="whatsapp-btn" id="whatsappSupportBtn">
             <i class="fab fa-whatsapp"></i>
         </a>
     </div>
@@ -1331,20 +1884,20 @@
         <div class="container">
             <div class="footer-content">
                 <div class="footer-column">
-                    <h3>ProSkill Arena</h3>
+                    <h3>Aviator Pro</h3>
                     <ul>
                         <li><a href="#home">Home</a></li>
-                        <li><a href="#games">Games</a></li>
-                        <li><a href="#tournaments">Tournaments</a></li>
-                        <li><a href="#leaderboards">Leaderboards</a></li>
+                        <li><a href="#aviator">Play Aviator</a></li>
+                        <li><a href="#dashboard">Dashboard</a></li>
+                        <li><a href="#support">Support</a></li>
                     </ul>
                 </div>
                 <div class="footer-column">
                     <h3>Support</h3>
                     <ul>
-                        <li><a href="https://wa.me/917620913071?text=Hi%20ProSkill%20Arena%20Support,%20I%20need%20assistance%20with%20deposit." target="_blank"><i class="fab fa-whatsapp"></i> Deposit Help</a></li>
-                        <li><a href="https://wa.me/917620913071?text=Hi%20ProSkill%20Arena%20Support,%20I%20need%20assistance%20with%20withdrawal." target="_blank"><i class="fab fa-whatsapp"></i> Withdrawal Help</a></li>
-                        <li><a href="https://wa.me/917620913071?text=Hi%20ProSkill%20Arena%20Support,%20I%20need%20general%20assistance." target="_blank"><i class="fab fa-whatsapp"></i> 24/7 Support</a></li>
+                        <li><a href="https://wa.me/917620913071?text=Hi%20Aviator%20Pro%20Support,%20I%20need%20assistance%20with%20deposit." target="_blank"><i class="fab fa-whatsapp"></i> Deposit Help</a></li>
+                        <li><a href="https://wa.me/917620913071?text=Hi%20Aviator%20Pro%20Support,%20I%20need%20assistance%20with%20withdrawal." target="_blank"><i class="fab fa-whatsapp"></i> Withdrawal Help</a></li>
+                        <li><a href="https://wa.me/917620913071?text=Hi%20Aviator%20Pro%20Support,%20I%20need%20general%20assistance." target="_blank"><i class="fab fa-whatsapp"></i> 24/7 Support</a></li>
                         <li><a href="#responsible">Responsible Gaming</a></li>
                     </ul>
                 </div>
@@ -1353,7 +1906,7 @@
                     <ul>
                         <li><i class="fas fa-phone"></i> +91 7620913071</li>
                         <li><i class="fab fa-whatsapp"></i> WhatsApp Support</li>
-                        <li><i class="fas fa-envelope"></i> support@proskillarena.com</li>
+                        <li><i class="fas fa-envelope"></i> support@aviatorpro.com</li>
                         <li><i class="fas fa-clock"></i> 24/7 Available</li>
                     </ul>
                 </div>
@@ -1368,7 +1921,7 @@
                 </div>
             </div>
             <div class="copyright">
-                <p>© 2023 ProSkill Arena. This is a demonstration website for skill-based gaming. No real money gambling is involved.</p>
+                <p>© 2023 Aviator Pro. This is a demonstration website for skill-based gaming. No real money gambling is involved.</p>
                 <p style="margin-top: 10px;">Must be 18+ to participate. Play responsibly. For support, contact us on WhatsApp: +91 7620913071</p>
             </div>
         </div>
@@ -1404,7 +1957,6 @@
         const transactionList = document.getElementById('transactionList');
         const toast = document.getElementById('toast');
         const toastMessage = document.getElementById('toastMessage');
-        const playButtons = document.querySelectorAll('.play-game');
         const authButtons = document.getElementById('authButtons');
         const userNav = document.getElementById('userNav');
         const adminNav = document.getElementById('adminNav');
@@ -1421,7 +1973,39 @@
         const totalWithdrawals = document.getElementById('totalWithdrawals');
         const totalPlatformBalance = document.getElementById('totalPlatformBalance');
         
-        // NEW ELEMENTS FOR USER SEARCH
+        // AVIATOR GAME ELEMENTS
+        const currentMultiplier = document.getElementById('currentMultiplier');
+        const plane = document.getElementById('plane');
+        const multiplierMarkers = document.getElementById('multiplierMarkers');
+        const betAmount = document.getElementById('betAmount');
+        const autoCashout = document.getElementById('autoCashout');
+        const placeBetBtn = document.getElementById('placeBetBtn');
+        const cashoutBtn = document.getElementById('cashoutBtn');
+        const stopBetBtn = document.getElementById('stopBetBtn');
+        const amountButtons = document.querySelectorAll('.amount-btn');
+        const maxBetBtn = document.getElementById('maxBet');
+        const currentBetAmount = document.getElementById('currentBetAmount');
+        const potentialWin = document.getElementById('potentialWin');
+        const lastWin = document.getElementById('lastWin');
+        const lastLoss = document.getElementById('lastLoss');
+        const multiplierHistory = document.getElementById('multiplierHistory');
+        const totalGames = document.getElementById('totalGames');
+        const gamesWon = document.getElementById('gamesWon');
+        const winRate = document.getElementById('winRate');
+        const totalWon = document.getElementById('totalWon');
+        
+        // AUTO BET SYSTEM ELEMENTS
+        const autoBetCount = document.getElementById('autoBetCount');
+        const stopOnLoss = document.getElementById('stopOnLoss');
+        const stopOnWin = document.getElementById('stopOnWin');
+        const stopIfBalanceBelow = document.getElementById('stopIfBalanceBelow');
+        const autoStartBtn = document.getElementById('autoStartBtn');
+        const autoStopBtn = document.getElementById('autoStopBtn');
+        const betsRemaining = document.getElementById('betsRemaining');
+        const autoProfitLoss = document.getElementById('autoProfitLoss');
+        const autoBetStatus = document.getElementById('autoBetStatus');
+        
+        // ADMIN SEARCH ELEMENTS
         const adminSearchEmail = document.getElementById('adminSearchEmail');
         const adminSearchBtn = document.getElementById('adminSearchBtn');
         const userSearchResult = document.getElementById('userSearchResult');
@@ -1439,14 +2023,41 @@
         
         // Initialize data storage
         const STORAGE_KEYS = {
-            USERS: 'psa_users',
-            CURRENT_USER: 'psa_current_user',
-            ADMIN_LOGGED_IN: 'psa_admin_logged_in',
-            TRANSACTIONS: 'psa_transactions'
+            USERS: 'aviator_users',
+            CURRENT_USER: 'aviator_current_user',
+            ADMIN_LOGGED_IN: 'aviator_admin_logged_in',
+            TRANSACTIONS: 'aviator_transactions',
+            GAME_HISTORY: 'aviator_game_history',
+            USER_STATS: 'aviator_user_stats',
+            AUTO_BET_SETTINGS: 'aviator_auto_bet_settings'
         };
         
         // WhatsApp phone number
         const whatsappNumber = "+917620913071";
+        
+        // AVIATOR GAME VARIABLES
+        let gameActive = false;
+        let currentGameMultiplier = 1.00;
+        let crashMultiplier = 0;
+        let betPlaced = 0;
+        let autoCashoutValue = 2.00;
+        let gameInterval;
+        let planePosition = 0;
+        let maxPlanePosition = 800;
+        let recentMultipliers = [];
+        
+        // AUTO BET SYSTEM VARIABLES
+        let autoBetActive = false;
+        let autoBetInterval;
+        let totalBetsPlaced = 0;
+        let autoBetProfitLoss = 0;
+        let autoBetSettings = {
+            betCount: 10,
+            stopOnLoss: 100,
+            stopOnWin: 500,
+            stopIfBalanceBelow: 50,
+            currentBets: 0
+        };
         
         // Initialize data
         function initializeData() {
@@ -1459,6 +2070,524 @@
             if (!localStorage.getItem(STORAGE_KEYS.TRANSACTIONS)) {
                 localStorage.setItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify([]));
             }
+            
+            // Initialize game history if not exists
+            if (!localStorage.getItem(STORAGE_KEYS.GAME_HISTORY)) {
+                localStorage.setItem(STORAGE_KEYS.GAME_HISTORY, JSON.stringify([]));
+            }
+            
+            // Initialize user stats if not exists
+            if (!localStorage.getItem(STORAGE_KEYS.USER_STATS)) {
+                localStorage.setItem(STORAGE_KEYS.USER_STATS, JSON.stringify({}));
+            }
+            
+            // Initialize auto bet settings if not exists
+            if (!localStorage.getItem(STORAGE_KEYS.AUTO_BET_SETTINGS)) {
+                localStorage.setItem(STORAGE_KEYS.AUTO_BET_SETTINGS, JSON.stringify(autoBetSettings));
+            } else {
+                autoBetSettings = JSON.parse(localStorage.getItem(STORAGE_KEYS.AUTO_BET_SETTINGS));
+                updateAutoBetControls();
+            }
+            
+            // Load recent multipliers
+            const gameHistory = JSON.parse(localStorage.getItem(STORAGE_KEYS.GAME_HISTORY)) || [];
+            recentMultipliers = gameHistory.slice(-20);
+            updateMultiplierHistory();
+            
+            // Create multiplier markers
+            createMultiplierMarkers();
+            
+            // Update auto bet stats
+            updateAutoBetStats();
+        }
+        
+        // Create multiplier markers on the plane track
+        function createMultiplierMarkers() {
+            multiplierMarkers.innerHTML = '';
+            const markers = [1.5, 2, 3, 5, 10, 20, 50, 100];
+            
+            markers.forEach(multiplier => {
+                const position = Math.log(multiplier) / Math.log(100) * maxPlanePosition;
+                
+                const markerDiv = document.createElement('div');
+                markerDiv.className = 'marker';
+                markerDiv.style.top = '50%';
+                markerDiv.style.transform = `translateY(-50%)`;
+                
+                const valueDiv = document.createElement('div');
+                valueDiv.className = 'marker-value';
+                valueDiv.textContent = `${multiplier}x`;
+                valueDiv.style.top = '50%';
+                valueDiv.style.transform = `translateY(-50%)`;
+                
+                multiplierMarkers.appendChild(markerDiv);
+                multiplierMarkers.appendChild(valueDiv);
+            });
+        }
+        
+        // Generate crash multiplier
+        function generateCrashMultiplier() {
+            const rand = Math.random();
+            let multiplier;
+            
+            if (rand < 0.5) {
+                multiplier = 1.1 + Math.random() * 0.9;
+            } else if (rand < 0.8) {
+                multiplier = 2 + Math.random() * 3;
+            } else if (rand < 0.95) {
+                multiplier = 5 + Math.random() * 15;
+            } else {
+                multiplier = 20 + Math.random() * 80;
+            }
+            
+            return parseFloat(multiplier.toFixed(2));
+        }
+        
+        // Start new game
+        function startNewGame() {
+            if (gameActive) return;
+            
+            const currentUser = getCurrentUser();
+            if (!currentUser) {
+                showNotification('Please login to play!', 'warning');
+                loginModal.classList.add('active');
+                return;
+            }
+            
+            betPlaced = parseFloat(betAmount.value);
+            if (isNaN(betPlaced) || betPlaced < 10) {
+                showNotification('Minimum bet is ₹10!', 'error');
+                return;
+            }
+            
+            if (betPlaced > currentUser.balance) {
+                showNotification('Insufficient balance!', 'error');
+                return;
+            }
+            
+            // Deduct bet amount from user balance
+            currentUser.balance -= betPlaced;
+            saveCurrentUser(currentUser);
+            
+            // Update user in admin records
+            const users = getAllUsers();
+            const userIndex = users.findIndex(u => u.email === currentUser.email);
+            if (userIndex !== -1) {
+                users[userIndex].balance = currentUser.balance;
+                saveAllUsers(users);
+            }
+            
+            // Add transaction record
+            addTransaction({
+                id: Date.now(),
+                userId: currentUser.id,
+                username: currentUser.username,
+                type: 'aviator_bet',
+                amount: -betPlaced,
+                description: `Aviator Bet: ₹${betPlaced}`,
+                date: new Date().toLocaleDateString(),
+                time: new Date().toLocaleTimeString()
+            });
+            
+            // Reset game variables
+            gameActive = true;
+            currentGameMultiplier = 1.00;
+            crashMultiplier = generateCrashMultiplier();
+            planePosition = 0;
+            autoCashoutValue = parseFloat(autoCashout.value);
+            
+            // Update UI
+            updateBalance();
+            currentBetAmount.textContent = `₹${betPlaced}`;
+            placeBetBtn.disabled = true;
+            cashoutBtn.disabled = false;
+            stopBetBtn.style.display = 'inline-block';
+            plane.style.left = '50px';
+            
+            // Show notification
+            showNotification(`Bet placed: ₹${betPlaced}. Good luck!`, 'success');
+            
+            // Start game loop
+            gameInterval = setInterval(updateGame, 100);
+        }
+        
+        // Update game state
+        function updateGame() {
+            if (!gameActive) return;
+            
+            // Increase multiplier
+            const increment = currentGameMultiplier < 2 ? 0.05 : 
+                             currentGameMultiplier < 5 ? 0.03 : 
+                             currentGameMultiplier < 10 ? 0.02 : 0.01;
+            
+            currentGameMultiplier += increment;
+            
+            // Update plane position
+            planePosition = Math.log(currentGameMultiplier) / Math.log(crashMultiplier) * maxPlanePosition;
+            
+            // Update display
+            currentMultiplier.textContent = currentGameMultiplier.toFixed(2) + 'x';
+            plane.style.left = `${50 + planePosition}px`;
+            
+            // Update potential win
+            const potentialWinAmount = betPlaced * currentGameMultiplier;
+            potentialWin.textContent = `₹${potentialWinAmount.toFixed(2)}`;
+            
+            // Check for auto cashout
+            if (autoCashoutValue > 1.0 && currentGameMultiplier >= autoCashoutValue) {
+                cashout();
+                return;
+            }
+            
+            // Check for crash
+            if (currentGameMultiplier >= crashMultiplier) {
+                crash();
+            }
+        }
+        
+        // Cash out function
+        function cashout() {
+            if (!gameActive) return;
+            
+            clearInterval(gameInterval);
+            gameActive = false;
+            
+            const winAmount = betPlaced * currentGameMultiplier;
+            const currentUser = getCurrentUser();
+            
+            if (currentUser) {
+                // Add winnings to user balance
+                currentUser.balance += winAmount;
+                saveCurrentUser(currentUser);
+                
+                // Update user in admin records
+                const users = getAllUsers();
+                const userIndex = users.findIndex(u => u.email === currentUser.email);
+                if (userIndex !== -1) {
+                    users[userIndex].balance = currentUser.balance;
+                    
+                    // Update user stats
+                    updateUserAviatorStats(currentUser.id, true, winAmount - betPlaced);
+                    
+                    saveAllUsers(users);
+                }
+                
+                // Add transaction record
+                addTransaction({
+                    id: Date.now(),
+                    userId: currentUser.id,
+                    username: currentUser.username,
+                    type: 'aviator_win',
+                    amount: winAmount,
+                    description: `Aviator Win: ${currentGameMultiplier.toFixed(2)}x (₹${winAmount.toFixed(2)})`,
+                    date: new Date().toLocaleDateString(),
+                    time: new Date().toLocaleTimeString()
+                });
+                
+                // Add to game history
+                addToGameHistory(currentGameMultiplier, true);
+                
+                // Update UI
+                updateBalance();
+                updateUserStats();
+                lastWin.textContent = `₹${winAmount.toFixed(2)}`;
+                
+                // Update auto bet stats if active
+                if (autoBetActive) {
+                    autoBetProfitLoss += (winAmount - betPlaced);
+                    updateAutoBetStats();
+                }
+                
+                // Show success message
+                currentMultiplier.style.color = 'var(--aviator-green)';
+                showNotification(`Cashed out at ${currentGameMultiplier.toFixed(2)}x! You won ₹${winAmount.toFixed(2)}!`, 'success');
+                
+                // Animation effect
+                plane.style.color = 'var(--aviator-green)';
+            }
+            
+            // Reset game
+            setTimeout(resetGame, 2000);
+            
+            // Check auto bet conditions after win
+            if (autoBetActive) {
+                checkAutoBetConditions(true, winAmount - betPlaced);
+            }
+        }
+        
+        // Crash function
+        function crash() {
+            if (!gameActive) return;
+            
+            clearInterval(gameInterval);
+            gameActive = false;
+            
+            const currentUser = getCurrentUser();
+            
+            if (currentUser) {
+                // Update user stats
+                updateUserAviatorStats(currentUser.id, false, -betPlaced);
+                
+                // Add to game history
+                addToGameHistory(currentGameMultiplier, false);
+                
+                // Update UI
+                lastLoss.textContent = `₹${betPlaced}`;
+                
+                // Update auto bet stats if active
+                if (autoBetActive) {
+                    autoBetProfitLoss -= betPlaced;
+                    updateAutoBetStats();
+                }
+                
+                // Show crash message
+                currentMultiplier.style.color = 'var(--aviator-red)';
+                showNotification(`Crashed at ${currentGameMultiplier.toFixed(2)}x! Better luck next time!`, 'error');
+                
+                // Animation effect
+                plane.style.color = 'var(--aviator-red)';
+                setTimeout(() => {
+                    plane.style.transform = 'translateY(-50%) rotate(45deg)';
+                }, 100);
+            }
+            
+            // Reset game
+            setTimeout(resetGame, 2000);
+            
+            // Check auto bet conditions after loss
+            if (autoBetActive) {
+                checkAutoBetConditions(false, -betPlaced);
+            }
+        }
+        
+        // MANUAL BET STOPPING FUNCTION
+        function stopBet() {
+            if (!gameActive) return;
+            
+            // Force cashout at current multiplier
+            cashout();
+            showNotification('Bet stopped manually!', 'warning');
+        }
+        
+        // Reset game state
+        function resetGame() {
+            gameActive = false;
+            currentGameMultiplier = 1.00;
+            
+            // Update UI
+            currentMultiplier.textContent = '1.00x';
+            currentMultiplier.style.color = 'var(--aviator-green)';
+            plane.style.left = '50px';
+            plane.style.color = 'var(--aviator-green)';
+            plane.style.transform = 'translateY(-50%) rotate(0deg)';
+            placeBetBtn.disabled = false;
+            cashoutBtn.disabled = true;
+            stopBetBtn.style.display = 'none';
+            currentBetAmount.textContent = '₹0';
+            potentialWin.textContent = '₹0';
+            
+            // Start next auto bet if active
+            if (autoBetActive) {
+                setTimeout(startAutoBet, 1000);
+            }
+        }
+        
+        // AUTO BET SYSTEM FUNCTIONS
+        
+        // Update auto bet controls with saved settings
+        function updateAutoBetControls() {
+            autoBetCount.value = autoBetSettings.betCount;
+            stopOnLoss.value = autoBetSettings.stopOnLoss;
+            stopOnWin.value = autoBetSettings.stopOnWin;
+            stopIfBalanceBelow.value = autoBetSettings.stopIfBalanceBelow;
+        }
+        
+        // Save auto bet settings
+        function saveAutoBetSettings() {
+            autoBetSettings.betCount = parseInt(autoBetCount.value) || 10;
+            autoBetSettings.stopOnLoss = parseFloat(stopOnLoss.value) || 100;
+            autoBetSettings.stopOnWin = parseFloat(stopOnWin.value) || 500;
+            autoBetSettings.stopIfBalanceBelow = parseFloat(stopIfBalanceBelow.value) || 50;
+            autoBetSettings.currentBets = totalBetsPlaced;
+            
+            localStorage.setItem(STORAGE_KEYS.AUTO_BET_SETTINGS, JSON.stringify(autoBetSettings));
+        }
+        
+        // Start auto bet system
+        function startAutoBet() {
+            if (autoBetActive) return;
+            
+            const currentUser = getCurrentUser();
+            if (!currentUser) {
+                showNotification('Please login to use auto bet!', 'warning');
+                return;
+            }
+            
+            // Validate settings
+            if (autoBetSettings.betCount <= 0) {
+                showNotification('Please set a valid number of bets!', 'error');
+                return;
+            }
+            
+            if (currentUser.balance < parseFloat(betAmount.value)) {
+                showNotification('Insufficient balance for auto bet!', 'error');
+                return;
+            }
+            
+            // Start auto bet
+            autoBetActive = true;
+            totalBetsPlaced = 0;
+            autoBetProfitLoss = 0;
+            
+            // Update UI
+            autoStartBtn.style.display = 'none';
+            autoStopBtn.style.display = 'inline-block';
+            autoBetStatus.textContent = 'RUNNING';
+            autoBetStatus.style.color = 'var(--aviator-green)';
+            
+            // Save settings
+            saveAutoBetSettings();
+            updateAutoBetStats();
+            
+            showNotification('Auto bet system started!', 'success');
+            
+            // Place first bet
+            startNewGame();
+        }
+        
+        // Stop auto bet system
+        function stopAutoBet() {
+            if (!autoBetActive) return;
+            
+            autoBetActive = false;
+            
+            // Update UI
+            autoStartBtn.style.display = 'inline-block';
+            autoStopBtn.style.display = 'none';
+            autoBetStatus.textContent = 'STOPPED';
+            autoBetStatus.style.color = 'var(--aviator-red)';
+            
+            // Save final stats
+            saveAutoBetSettings();
+            
+            showNotification('Auto bet system stopped!', 'warning');
+        }
+        
+        // Check auto bet conditions after each game
+        function checkAutoBetConditions(won, profitLoss) {
+            if (!autoBetActive) return;
+            
+            const currentUser = getCurrentUser();
+            if (!currentUser) {
+                stopAutoBet();
+                return;
+            }
+            
+            totalBetsPlaced++;
+            
+            // Check conditions to stop auto bet
+            let stopReason = '';
+            
+            // 1. Check if reached max bets
+            if (totalBetsPlaced >= autoBetSettings.betCount) {
+                stopReason = 'Reached maximum number of bets';
+            }
+            
+            // 2. Check if reached loss limit
+            else if (autoBetProfitLoss <= -autoBetSettings.stopOnLoss) {
+                stopReason = `Reached loss limit of ₹${autoBetSettings.stopOnLoss}`;
+            }
+            
+            // 3. Check if reached win limit
+            else if (autoBetProfitLoss >= autoBetSettings.stopOnWin) {
+                stopReason = `Reached win limit of ₹${autoBetSettings.stopOnWin}`;
+            }
+            
+            // 4. Check if balance below threshold
+            else if (currentUser.balance < autoBetSettings.stopIfBalanceBelow) {
+                stopReason = `Balance below ₹${autoBetSettings.stopIfBalanceBelow}`;
+            }
+            
+            // 5. Check if insufficient balance for next bet
+            else if (currentUser.balance < parseFloat(betAmount.value)) {
+                stopReason = 'Insufficient balance for next bet';
+            }
+            
+            // Stop auto bet if any condition met
+            if (stopReason) {
+                stopAutoBet();
+                showNotification(`Auto bet stopped: ${stopReason}`, 'warning');
+            }
+        }
+        
+        // Update auto bet stats display
+        function updateAutoBetStats() {
+            betsRemaining.textContent = autoBetActive ? 
+                (autoBetSettings.betCount - totalBetsPlaced) : 0;
+            autoProfitLoss.textContent = `₹${autoBetProfitLoss.toFixed(2)}`;
+            autoProfitLoss.style.color = autoBetProfitLoss >= 0 ? 'var(--aviator-green)' : 'var(--aviator-red)';
+        }
+        
+        // Update user Aviator stats
+        function updateUserAviatorStats(userId, won, amount) {
+            const userStats = JSON.parse(localStorage.getItem(STORAGE_KEYS.USER_STATS)) || {};
+            
+            if (!userStats[userId]) {
+                userStats[userId] = {
+                    totalGames: 0,
+                    gamesWon: 0,
+                    totalWon: 0,
+                    totalBet: 0
+                };
+            }
+            
+            userStats[userId].totalGames++;
+            userStats[userId].totalBet += betPlaced;
+            
+            if (won) {
+                userStats[userId].gamesWon++;
+                userStats[userId].totalWon += amount;
+            }
+            
+            localStorage.setItem(STORAGE_KEYS.USER_STATS, JSON.stringify(userStats));
+            
+            // Update current user display if logged in
+            const currentUser = getCurrentUser();
+            if (currentUser && currentUser.id === userId) {
+                updateUserStats();
+            }
+        }
+        
+        // Add to game history
+        function addToGameHistory(multiplier, won) {
+            const gameHistory = JSON.parse(localStorage.getItem(STORAGE_KEYS.GAME_HISTORY)) || [];
+            gameHistory.push({
+                multiplier: parseFloat(multiplier.toFixed(2)),
+                won: won,
+                timestamp: new Date().toISOString()
+            });
+            
+            if (gameHistory.length > 50) {
+                gameHistory.shift();
+            }
+            
+            localStorage.setItem(STORAGE_KEYS.GAME_HISTORY, JSON.stringify(gameHistory));
+            recentMultipliers = gameHistory.slice(-20);
+            updateMultiplierHistory();
+        }
+        
+        // Update multiplier history display
+        function updateMultiplierHistory() {
+            multiplierHistory.innerHTML = '';
+            
+            const displayMultipliers = [...recentMultipliers].reverse().slice(0, 12);
+            
+            displayMultipliers.forEach(game => {
+                const chip = document.createElement('div');
+                chip.className = `multiplier-chip ${game.won ? 'win' : 'loss'}`;
+                chip.textContent = `${game.multiplier}x`;
+                multiplierHistory.appendChild(chip);
+            });
         }
         
         // Show notification
@@ -1508,44 +2637,58 @@
             transactions.push(transaction);
             saveAllTransactions(transactions);
             
-            // Update admin panel if open
             if (localStorage.getItem(STORAGE_KEYS.ADMIN_LOGGED_IN) === 'true') {
                 updateAdminPanel();
             }
-        }
-        
-        // Generate stats for user (ALL ZEROS)
-        function generateStats() {
-            return {
-                tournamentsWon: 0,
-                gamesPlayed: 0,
-                globalRank: 0,
-                winRate: 0
-            };
+            
+            updateTransactions();
         }
         
         // Update user stats display
         function updateUserStats() {
             const currentUser = getCurrentUser();
             if (currentUser) {
-                document.getElementById('tournamentsWon').textContent = currentUser.stats?.tournamentsWon || 0;
-                document.getElementById('gamesPlayed').textContent = currentUser.stats?.gamesPlayed || 0;
-                document.getElementById('globalRank').textContent = `#${currentUser.stats?.globalRank || 0}`;
-                document.getElementById('winRate').textContent = `${currentUser.stats?.winRate || 0}%`;
+                const userStats = JSON.parse(localStorage.getItem(STORAGE_KEYS.USER_STATS)) || {};
+                const stats = userStats[currentUser.id] || {
+                    totalGames: 0,
+                    gamesWon: 0,
+                    totalWon: 0,
+                    totalBet: 0
+                };
+                
+                totalGames.textContent = stats.totalGames || 0;
+                gamesWon.textContent = stats.gamesWon || 0;
+                
+                const winRateValue = stats.totalGames > 0 ? ((stats.gamesWon / stats.totalGames) * 100).toFixed(1) : 0;
+                winRate.textContent = `${winRateValue}%`;
+                
+                totalWon.textContent = stats.totalWon ? stats.totalWon.toFixed(2) : '0';
             }
         }
         
-        // NEW FUNCTION: Search user by email
+        // Get user Aviator stats
+        function getUserAviatorStats(userId) {
+            const userStats = JSON.parse(localStorage.getItem(STORAGE_KEYS.USER_STATS)) || {};
+            return userStats[userId] || {
+                totalGames: 0,
+                gamesWon: 0,
+                totalWon: 0,
+                totalBet: 0
+            };
+        }
+        
+        // Search user by email
         function searchUserByEmail(email) {
             const users = getAllUsers();
             const user = users.find(u => u.email.toLowerCase() === email.toLowerCase());
             
             if (user) {
-                // Format joined date
                 const joinedDate = new Date(user.joinedDate);
                 const formattedDate = `${joinedDate.getDate()}/${joinedDate.getMonth() + 1}/${joinedDate.getFullYear()}`;
                 
-                // Display user details
+                const aviatorStats = getUserAviatorStats(user.id);
+                const winRateValue = aviatorStats.totalGames > 0 ? ((aviatorStats.gamesWon / aviatorStats.totalGames) * 100).toFixed(1) : 0;
+                
                 userSearchDetails.innerHTML = `
                     <div class="user-detail-item">
                         <label>Username</label>
@@ -1560,26 +2703,22 @@
                         <div class="value">₹${user.balance?.toLocaleString() || '0'}</div>
                     </div>
                     <div class="user-detail-item">
+                        <label>Aviator Games</label>
+                        <div class="value">${aviatorStats.totalGames || 0}</div>
+                    </div>
+                    <div class="user-detail-item">
+                        <label>Win Rate</label>
+                        <div class="value">${winRateValue}%</div>
+                    </div>
+                    <div class="user-detail-item">
                         <label>Joined Date</label>
                         <div class="value">${formattedDate}</div>
                     </div>
-                    <div class="user-detail-item">
-                        <label>Status</label>
-                        <div class="value" style="color: ${user.status === 'active' ? 'var(--success)' : 'var(--danger)'}">
-                            ${user.status === 'active' ? 'Active' : 'Inactive'}
-                        </div>
-                    </div>
-                    <div class="user-detail-item">
-                        <label>Games Played</label>
-                        <div class="value">${user.stats?.gamesPlayed || 0}</div>
-                    </div>
                 `;
                 
-                // Set form values
                 editUserId.value = user.id;
                 newBalance.value = user.balance || 0;
                 
-                // Show result section
                 userSearchResult.classList.add('active');
                 
                 showNotification(`User found: ${user.username}`, 'admin');
@@ -1589,7 +2728,7 @@
             }
         }
         
-        // NEW FUNCTION: Update user balance from admin search
+        // Update user balance from admin search
         function updateUserBalanceFromSearch(userId, newBalanceValue, reason) {
             const users = getAllUsers();
             const userIndex = users.findIndex(u => u.id == userId);
@@ -1599,7 +2738,6 @@
                 users[userIndex].balance = parseFloat(newBalanceValue);
                 saveAllUsers(users);
                 
-                // Add admin transaction record
                 addTransaction({
                     id: Date.now(),
                     userId: userId,
@@ -1612,7 +2750,6 @@
                     adminAction: true
                 });
                 
-                // Update current user if they are viewing their dashboard
                 const currentUser = getCurrentUser();
                 if (currentUser && currentUser.email === users[userIndex].email) {
                     currentUser.balance = parseFloat(newBalanceValue);
@@ -1620,10 +2757,7 @@
                     updateBalance();
                 }
                 
-                // Update the search result display
                 searchUserByEmail(users[userIndex].email);
-                
-                // Update admin panel
                 updateAdminPanel();
                 
                 showNotification(`Balance updated for ${users[userIndex].username} to ₹${newBalanceValue}`, 'admin');
@@ -1632,16 +2766,14 @@
             return false;
         }
         
-        // Update admin panel - SHOWS ALL USERS
+        // Update admin panel
         function updateAdminPanel() {
             const users = getAllUsers();
             const transactions = getAllTransactions();
             
-            // Update stats
             totalUsers.textContent = users.length;
             activeUsers.textContent = users.filter(u => u.status === 'active').length;
             
-            // Calculate totals
             let totalDepositAmount = 0;
             let totalWithdrawalAmount = 0;
             let totalBalance = 0;
@@ -1662,23 +2794,25 @@
             totalWithdrawals.textContent = totalWithdrawalAmount.toLocaleString();
             totalPlatformBalance.textContent = totalBalance.toLocaleString();
             
-            // Update users table - SHOW ALL USERS
             usersTableBody.innerHTML = '';
             
             users.forEach(user => {
                 const row = document.createElement('tr');
                 
-                // Format joined date
                 const joinedDate = new Date(user.joinedDate);
                 const formattedDate = `${joinedDate.getDate()}/${joinedDate.getMonth() + 1}/${joinedDate.getFullYear()}`;
+                
+                const aviatorStats = getUserAviatorStats(user.id);
+                const winRateValue = aviatorStats.totalGames > 0 ? ((aviatorStats.gamesWon / aviatorStats.totalGames) * 100).toFixed(1) : 0;
                 
                 row.innerHTML = `
                     <td>${user.username}</td>
                     <td>${user.email}</td>
                     <td>₹${user.balance?.toLocaleString() || '0'}</td>
-                    <td>${user.stats?.tournamentsWon || 0}</td>
-                    <td>${user.stats?.gamesPlayed || 0}</td>
-                    <td>${user.stats?.winRate || 0}%</td>
+                    <td>${aviatorStats.totalGames || 0}</td>
+                    <td>${aviatorStats.gamesWon || 0}</td>
+                    <td>${winRateValue}%</td>
+                    <td>₹${aviatorStats.totalWon ? aviatorStats.totalWon.toFixed(2) : '0'}</td>
                     <td>${formattedDate}</td>
                     <td>
                         <span style="color: ${user.status === 'active' ? 'var(--success)' : 'var(--danger)'}">
@@ -1700,7 +2834,6 @@
                 usersTableBody.appendChild(row);
             });
             
-            // Add event listeners to edit buttons
             document.querySelectorAll('.edit-balance-btn').forEach(btn => {
                 btn.addEventListener('click', (e) => {
                     const userId = e.target.closest('.edit-balance-btn').dataset.userId;
@@ -1708,7 +2841,6 @@
                 });
             });
             
-            // Add event listeners to toggle status buttons
             document.querySelectorAll('.toggle-status-btn').forEach(btn => {
                 btn.addEventListener('click', (e) => {
                     const userId = e.target.closest('.toggle-status-btn').dataset.userId;
@@ -1756,7 +2888,6 @@
                 users[userIndex].balance = parseFloat(newBalance);
                 saveAllUsers(users);
                 
-                // Add admin transaction record
                 addTransaction({
                     id: Date.now(),
                     userId: userId,
@@ -1769,7 +2900,6 @@
                     adminAction: true
                 });
                 
-                // Update current user if they are viewing their dashboard
                 const currentUser = getCurrentUser();
                 if (currentUser && currentUser.email === users[userIndex].email) {
                     currentUser.balance = parseFloat(newBalance);
@@ -1789,7 +2919,6 @@
             signupModal.classList.remove('active');
         });
         
-        // Show signup modal
         signupBtn.addEventListener('click', () => {
             signupModal.classList.add('active');
             loginModal.classList.remove('active');
@@ -1799,18 +2928,15 @@
             signupModal.classList.add('active');
         });
         
-        // EASY ADMIN BUTTON - Click to open admin login
         easyAdminBtn.addEventListener('click', () => {
             adminLoginModal.classList.add('active');
             showNotification('Admin login opened.', 'admin');
         });
         
-        // Show admin dashboard
         adminDashboardBtn.addEventListener('click', () => {
             showAdminPanel();
         });
         
-        // Close modals
         closeLogin.addEventListener('click', () => {
             loginModal.classList.remove('active');
         });
@@ -1827,7 +2953,6 @@
             editBalanceModal.classList.remove('active');
         });
         
-        // Switch between auth modals
         switchToSignup.addEventListener('click', (e) => {
             e.preventDefault();
             signupModal.classList.add('active');
@@ -1840,7 +2965,6 @@
             signupModal.classList.remove('active');
         });
         
-        // NEW: Admin search button
         adminSearchBtn.addEventListener('click', (e) => {
             e.preventDefault();
             const email = adminSearchEmail.value.trim();
@@ -1853,7 +2977,6 @@
             searchUserByEmail(email);
         });
         
-        // NEW: Admin edit balance form submission
         adminEditBalanceForm.addEventListener('submit', (e) => {
             e.preventDefault();
             const userId = editUserId.value;
@@ -1883,7 +3006,50 @@
             }
         });
         
-        // Close modals when clicking outside
+        // AVIATOR GAME EVENT LISTENERS
+        placeBetBtn.addEventListener('click', startNewGame);
+        cashoutBtn.addEventListener('click', cashout);
+        stopBetBtn.addEventListener('click', stopBet);
+        
+        // Auto bet system event listeners
+        autoStartBtn.addEventListener('click', startAutoBet);
+        autoStopBtn.addEventListener('click', stopAutoBet);
+        
+        // Save auto bet settings when inputs change
+        autoBetCount.addEventListener('change', saveAutoBetSettings);
+        stopOnLoss.addEventListener('change', saveAutoBetSettings);
+        stopOnWin.addEventListener('change', saveAutoBetSettings);
+        stopIfBalanceBelow.addEventListener('change', saveAutoBetSettings);
+        
+        amountButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                amountButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                betAmount.value = button.dataset.amount;
+            });
+        });
+        
+        maxBetBtn.addEventListener('click', () => {
+            const currentUser = getCurrentUser();
+            if (currentUser) {
+                betAmount.value = Math.floor(currentUser.balance / 10) * 10;
+            } else {
+                betAmount.value = 1000;
+            }
+        });
+        
+        betAmount.addEventListener('input', () => {
+            const amount = parseFloat(betAmount.value) || 0;
+            const potential = amount * 2;
+            potentialWin.textContent = `₹${potential.toFixed(2)}`;
+        });
+        
+        autoCashout.addEventListener('input', () => {
+            const value = parseFloat(autoCashout.value);
+            if (value < 1.1) autoCashout.value = 1.1;
+            if (value > 100) autoCashout.value = 100;
+        });
+        
         window.addEventListener('click', (e) => {
             if (e.target === loginModal) {
                 loginModal.classList.remove('active');
@@ -1899,39 +3065,29 @@
             }
         });
         
-        // Login form submission
         loginForm.addEventListener('submit', (e) => {
             e.preventDefault();
             const email = document.getElementById('loginEmail').value;
             const password = document.getElementById('loginPassword').value;
             
             if (email && password) {
-                // Check user login
                 const users = getAllUsers();
                 const user = users.find(u => u.email === email && u.password === password);
                 
                 if (user) {
-                    // Update last login
                     user.lastLogin = new Date().toISOString();
-                    
-                    // Initialize stats if not exists
-                    if (!user.stats) {
-                        user.stats = generateStats();
-                    }
                     
                     const userIndex = users.findIndex(u => u.email === email);
                     users[userIndex] = user;
                     saveAllUsers(users);
                     
-                    // Save current user (without password)
                     const { password: _, ...userWithoutPassword } = user;
                     saveCurrentUser(userWithoutPassword);
                     
-                    // Update UI
                     loginModal.classList.remove('active');
                     updateUIForLoggedInUser();
                     
-                    showNotification('Successfully logged in! Welcome back!');
+                    showNotification('Successfully logged in! Welcome to Aviator Pro!');
                 } else {
                     showNotification('Invalid email or password!', 'error');
                 }
@@ -1940,7 +3096,6 @@
             }
         });
         
-        // Signup form submission
         signupForm.addEventListener('submit', (e) => {
             e.preventDefault();
             const username = document.getElementById('signupUsername').value;
@@ -1954,7 +3109,6 @@
             }
             
             if (username && email && password) {
-                // Check if user already exists
                 const users = getAllUsers();
                 const userExists = users.find(u => u.email === email);
                 
@@ -1963,28 +3117,23 @@
                     return;
                 }
                 
-                // Create new user with ZERO stats
                 const newUser = {
                     id: Date.now(),
                     username: username,
                     email: email,
                     password: password,
-                    balance: 500, // Welcome bonus
-                    stats: generateStats(), // ALL ZEROS
+                    balance: 500,
                     status: 'active',
                     joinedDate: new Date().toISOString(),
                     lastLogin: new Date().toISOString()
                 };
                 
-                // Add to users array
                 users.push(newUser);
                 saveAllUsers(users);
                 
-                // Save current user (without password)
                 const { password: _, ...userWithoutPassword } = newUser;
                 saveCurrentUser(userWithoutPassword);
                 
-                // Add welcome bonus transaction
                 addTransaction({
                     id: Date.now(),
                     userId: newUser.id,
@@ -1996,7 +3145,15 @@
                     time: new Date().toLocaleTimeString()
                 });
                 
-                // Update UI
+                const userStats = JSON.parse(localStorage.getItem(STORAGE_KEYS.USER_STATS)) || {};
+                userStats[newUser.id] = {
+                    totalGames: 0,
+                    gamesWon: 0,
+                    totalWon: 0,
+                    totalBet: 0
+                };
+                localStorage.setItem(STORAGE_KEYS.USER_STATS, JSON.stringify(userStats));
+                
                 signupModal.classList.remove('active');
                 updateUIForLoggedInUser();
                 
@@ -2006,7 +3163,6 @@
             }
         });
         
-        // UPDATED ADMIN LOGIN FORM
         adminLoginForm.addEventListener('submit', (e) => {
             e.preventDefault();
             const username = document.getElementById('adminUsername').value;
@@ -2026,7 +3182,6 @@
             }
         });
         
-        // Edit balance form submission
         editBalanceForm.addEventListener('submit', (e) => {
             e.preventDefault();
             const userId = document.getElementById('editUserId').value;
@@ -2041,127 +3196,18 @@
             }
         });
         
-        // Game play button handler
-        playButtons.forEach(button => {
-            button.addEventListener('click', (e) => {
-                e.preventDefault();
-                const game = button.dataset.game;
-                const gameCost = parseInt(button.dataset.cost);
-                
-                const currentUser = getCurrentUser();
-                
-                if (!currentUser) {
-                    showNotification('Please login to play games!', 'warning');
-                    loginModal.classList.add('active');
-                    return;
-                }
-                
-                if (currentUser.balance < gameCost) {
-                    showNotification(`Insufficient balance! You need ₹${gameCost} to play this game.`, 'error');
-                    return;
-                }
-                
-                // Deduct game cost
-                currentUser.balance -= gameCost;
-                saveCurrentUser(currentUser);
-                
-                // Update user in admin records
-                const users = getAllUsers();
-                const userIndex = users.findIndex(u => u.email === currentUser.email);
-                if (userIndex !== -1) {
-                    users[userIndex].balance = currentUser.balance;
-                    
-                    // Initialize stats if not exists
-                    if (!users[userIndex].stats) {
-                        users[userIndex].stats = generateStats();
-                    }
-                    
-                    // Update games played
-                    users[userIndex].stats.gamesPlayed += 1;
-                    
-                    // Update current user stats
-                    if (!currentUser.stats) {
-                        currentUser.stats = generateStats();
-                    }
-                    currentUser.stats.gamesPlayed = users[userIndex].stats.gamesPlayed;
-                    saveCurrentUser(currentUser);
-                    
-                    saveAllUsers(users);
-                }
-                
-                // Add transaction record
-                addTransaction({
-                    id: Date.now(),
-                    userId: currentUser.id,
-                    username: currentUser.username,
-                    type: 'game_play',
-                    amount: -gameCost,
-                    description: `Game entry: ${game.charAt(0).toUpperCase() + game.slice(1)}`,
-                    date: new Date().toLocaleDateString(),
-                    time: new Date().toLocaleTimeString()
-                });
-                
-                // Update display
-                updateBalance();
-                updateTransactions();
-                updateUserStats();
-                
-                // Show game starting message
-                showNotification(`Game started! ₹${gameCost} deducted. Good luck!`, 'success');
-                
-                // Simulate game loading with random outcome
-                setTimeout(() => {
-                    const won = Math.random() > 0.5;
-                    if (won) {
-                        const winAmount = Math.floor(gameCost * (1.5 + Math.random()));
-                        currentUser.balance += winAmount;
-                        saveCurrentUser(currentUser);
-                        
-                        // Update in admin records
-                        if (userIndex !== -1) {
-                            users[userIndex].balance = currentUser.balance;
-                            saveAllUsers(users);
-                        }
-                        
-                        // Add win transaction
-                        addTransaction({
-                            id: Date.now() + 1,
-                            userId: currentUser.id,
-                            username: currentUser.username,
-                            type: 'game_win',
-                            amount: winAmount,
-                            description: `Game win: ${game.charAt(0).toUpperCase() + game.slice(1)}`,
-                            date: new Date().toLocaleDateString(),
-                            time: new Date().toLocaleTimeString()
-                        });
-                        
-                        updateBalance();
-                        updateTransactions();
-                        
-                        alert(`🎮 ${game.charAt(0).toUpperCase() + game.slice(1)} Game Result:\n\n✅ YOU WON!\n\nPrize: ₹${winAmount} added to your balance!\nNew Balance: ₹${currentUser.balance}`);
-                        showNotification(`Congratulations! You won ₹${winAmount}!`, 'success');
-                    } else {
-                        alert(`🎮 ${game.charAt(0).toUpperCase() + game.slice(1)} Game Result:\n\n❌ Better luck next time!\n\nYour balance: ₹${currentUser.balance}`);
-                    }
-                }, 1500);
-            });
-        });
-        
-        // Logout functionality
         logoutBtn.addEventListener('click', () => {
             localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
             updateUIForLoggedOutUser();
             showNotification('You have been logged out successfully!', 'success');
         });
         
-        // Admin logout functionality
         adminLogoutBtn.addEventListener('click', () => {
             localStorage.removeItem(STORAGE_KEYS.ADMIN_LOGGED_IN);
             updateUIForLoggedOutUser();
             showNotification('Admin logged out successfully!', 'admin');
         });
         
-        // Refresh admin panel
         refreshAdminBtn.addEventListener('click', () => {
             updateAdminPanel();
             userSearchResult.classList.remove('active');
@@ -2169,7 +3215,6 @@
             showNotification('Admin panel refreshed!', 'admin');
         });
         
-        // WhatsApp deposit button
         whatsappDepositBtn.addEventListener('click', (e) => {
             const currentUser = getCurrentUser();
             if (!currentUser) {
@@ -2179,13 +3224,12 @@
                 return;
             }
             
-            const whatsappLink = `https://wa.me/${whatsappNumber}?text=Hi%20ProSkill%20Arena%20Support,%20I%20want%20to%20deposit%20funds%20into%20my%20account.%20Username:%20${encodeURIComponent(currentUser.username)}`;
+            const whatsappLink = `https://wa.me/${whatsappNumber}?text=Hi%20Aviator%20Pro%20Support,%20I%20want%20to%20deposit%20funds%20into%20my%20account.%20Username:%20${encodeURIComponent(currentUser.username)}`;
             whatsappDepositBtn.href = whatsappLink;
             
             showNotification('Redirecting to WhatsApp for deposit...', 'whatsapp');
         });
         
-        // WhatsApp withdrawal button
         whatsappWithdrawBtn.addEventListener('click', (e) => {
             const currentUser = getCurrentUser();
             if (!currentUser) {
@@ -2201,18 +3245,16 @@
                 return;
             }
             
-            const whatsappLink = `https://wa.me/${whatsappNumber}?text=Hi%20ProSkill%20Arena%20Support,%20I%20want%20to%20withdraw%20funds%20from%20my%20account.%20Username:%20${encodeURIComponent(currentUser.username)}%20Balance:%20₹${currentUser.balance}`;
+            const whatsappLink = `https://wa.me/${whatsappNumber}?text=Hi%20Aviator%20Pro%20Support,%20I%20want%20to%20withdraw%20funds%20from%20my%20account.%20Username:%20${encodeURIComponent(currentUser.username)}%20Balance:%20₹${currentUser.balance}`;
             whatsappWithdrawBtn.href = whatsappLink;
             
             showNotification('Redirecting to WhatsApp for withdrawal...', 'whatsapp');
         });
         
-        // WhatsApp support button
         whatsappSupportBtn.addEventListener('click', () => {
             showNotification('Opening WhatsApp support...', 'whatsapp');
         });
         
-        // Update balance display
         function updateBalance() {
             const currentUser = getCurrentUser();
             if (currentUser) {
@@ -2221,7 +3263,6 @@
             }
         }
         
-        // Update transactions list
         function updateTransactions() {
             transactionList.innerHTML = '';
             const transactions = getAllTransactions();
@@ -2229,14 +3270,13 @@
             
             if (!currentUser) return;
             
-            // Filter transactions for current user
             const userTransactions = transactions
                 .filter(t => t.userId === currentUser.id)
                 .slice(0, 5);
             
             userTransactions.forEach(transaction => {
                 const transactionItem = document.createElement('div');
-                transactionItem.className = `transaction-item ${transaction.type === 'withdrawal' || (transaction.type === 'game_play' && transaction.amount < 0) ? 'withdrawal' : ''}`;
+                transactionItem.className = `transaction-item ${transaction.type === 'withdrawal' || (transaction.type === 'aviator_bet' && transaction.amount < 0) ? 'withdrawal' : ''}`;
                 
                 const amountClass = transaction.amount >= 0 ? 'positive' : 'negative';
                 const amountSign = transaction.amount >= 0 ? '+' : '';
@@ -2254,79 +3294,72 @@
                 transactionList.appendChild(transactionItem);
             });
             
-            // If no transactions, show message
             if (userTransactions.length === 0) {
                 transactionList.innerHTML = '<p style="text-align: center; color: #94a3b8;">No transactions yet</p>';
             }
         }
         
-        // Show admin panel
         function showAdminPanel() {
-            // Update header
             authButtons.style.display = 'none';
             userNav.style.display = 'none';
             adminNav.style.display = 'flex';
             
-            // Show admin panel, hide everything else
             adminPanel.style.display = 'block';
             dashboard.style.display = 'none';
             document.querySelector('.hero').style.display = 'none';
-            document.querySelector('#games').style.display = 'none';
+            document.querySelector('.aviator-section').style.display = 'none';
             document.querySelector('.responsible-gaming').style.display = 'none';
             
-            // Reset search
             userSearchResult.classList.remove('active');
             adminSearchEmail.value = '';
             
-            // Update admin panel data
             updateAdminPanel();
         }
         
-        // Update UI for logged in user
         function updateUIForLoggedInUser() {
             const currentUser = getCurrentUser();
             
             if (!currentUser) return;
             
-            // Update header
             authButtons.style.display = 'none';
             userNav.style.display = 'flex';
             adminNav.style.display = 'none';
             headerUsername.textContent = currentUser.username;
             headerBalance.textContent = currentUser.balance.toLocaleString();
             
-            // Show dashboard
             dashboard.style.display = 'block';
             adminPanel.style.display = 'none';
             
-            // Update user info in dashboard
             usernameDisplay.textContent = currentUser.username;
             updateBalance();
             updateTransactions();
             updateUserStats();
             
-            // Hide hero section, show games
             document.querySelector('.hero').style.display = 'none';
-            document.querySelector('#games').style.display = 'block';
+            document.querySelector('.aviator-section').style.display = 'block';
         }
         
-        // Update UI for logged out user
         function updateUIForLoggedOutUser() {
-            // Update header
             authButtons.style.display = 'flex';
             userNav.style.display = 'none';
             adminNav.style.display = 'none';
             
-            // Hide dashboard and admin panel
             dashboard.style.display = 'none';
             adminPanel.style.display = 'none';
             
-            // Show hero section and games
             document.querySelector('.hero').style.display = 'block';
-            document.querySelector('#games').style.display = 'block';
+            document.querySelector('.aviator-section').style.display = 'block';
+            
+            if (gameActive) {
+                clearInterval(gameInterval);
+                resetGame();
+            }
+            
+            if (autoBetActive) {
+                stopAutoBet();
+            }
         }
         
-        // Check login status on page load
         function checkLoginStatus() {
             initializeData();
             
@@ -2340,33 +3373,30 @@
             }
         }
         
-        // Initialize
         checkLoginStatus();
         
-        // Add WhatsApp click handler for footer links
         document.querySelectorAll('a[href*="whatsapp"]').forEach(link => {
             link.addEventListener('click', () => {
                 showNotification('Opening WhatsApp...', 'whatsapp');
             });
         });
         
-        // Add emergency support section in footer
         const emergencySupport = document.createElement('div');
         emergencySupport.innerHTML = `
             <div style="text-align: center; margin-top: 30px;">
-                <a href="https://wa.me/${whatsappNumber}?text=Hi%20ProSkill%20Arena%20Support,%20I%20need%20URGENT%20assistance!" 
+                <a href="https://wa.me/${whatsappNumber}?text=Hi%20Aviator%20Pro%20Support,%20I%20need%20URGENT%20assistance!" 
                    target="_blank" 
                    class="btn btn-whatsapp" 
                    style="margin: 10px;">
                     <i class="fab fa-whatsapp"></i> Emergency Support
                 </a>
-                <a href="https://wa.me/${whatsappNumber}?text=Hi%20ProSkill%20Arena%20Support,%20I%20want%20to%20deposit%20funds." 
+                <a href="https://wa.me/${whatsappNumber}?text=Hi%20Aviator%20Pro%20Support,%20I%20want%20to%20deposit%20funds." 
                    target="_blank" 
                    class="btn btn-success" 
                    style="margin: 10px;">
                     <i class="fas fa-plus"></i> Quick Deposit
                 </a>
-                <a href="https://wa.me/${whatsappNumber}?text=Hi%20ProSkill%20Arena%20Support,%20I%20want%20to%20withdraw%20funds." 
+                <a href="https://wa.me/${whatsappNumber}?text=Hi%20Aviator%20Pro%20Support,%20I%20want%20to%20withdraw%20funds." 
                    target="_blank" 
                    class="btn btn-warning" 
                    style="margin: 10px;">
@@ -2375,15 +3405,12 @@
             </div>
         `;
         
-        // Add to footer before copyright
         document.querySelector('.copyright').parentNode.insertBefore(emergencySupport, document.querySelector('.copyright'));
         
-        // Add URL parameter access for admin (optional)
         if (window.location.search.includes('admin=true')) {
             adminLoginModal.classList.add('active');
         }
         
-        // Add keyboard shortcut for admin search (Ctrl+Shift+F)
         document.addEventListener('keydown', (e) => {
             if (e.ctrlKey && e.shiftKey && e.key === 'F') {
                 e.preventDefault();
@@ -2392,7 +3419,51 @@
                     showNotification('Admin search focused!', 'admin');
                 }
             }
+            
+            if (e.code === 'Space' && !gameActive) {
+                e.preventDefault();
+                placeBetBtn.click();
+            }
+            
+            if (e.code === 'Enter' && gameActive) {
+                e.preventDefault();
+                cashoutBtn.click();
+            }
+            
+            if (e.code === 'Escape' && gameActive) {
+                e.preventDefault();
+                stopBetBtn.click();
+            }
+            
+            if (e.ctrlKey && e.code === 'KeyA' && !gameActive) {
+                e.preventDefault();
+                autoStartBtn.click();
+            }
+            
+            if (e.ctrlKey && e.code === 'KeyS' && autoBetActive) {
+                e.preventDefault();
+                autoStopBtn.click();
+            }
         });
+        
+        if (recentMultipliers.length === 0) {
+            const demoMultipliers = [
+                {multiplier: 1.45, won: false},
+                {multiplier: 2.15, won: true},
+                {multiplier: 5.80, won: true},
+                {multiplier: 1.20, won: false},
+                {multiplier: 3.45, won: true},
+                {multiplier: 10.25, won: true},
+                {multiplier: 1.85, won: false},
+                {multiplier: 2.60, won: true},
+                {multiplier: 7.90, won: true},
+                {multiplier: 1.35, won: false}
+            ];
+            
+            demoMultipliers.forEach(game => {
+                addToGameHistory(game.multiplier, game.won);
+            });
+        }
     </script>
 </body>
 </html>
